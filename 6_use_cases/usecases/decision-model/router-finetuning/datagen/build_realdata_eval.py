@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
-Build a REAL-data evaluation set from public user->LLM prompt datasets, labeled by Claude
-Opus into the inference-routing taxonomy.
+Build a REAL-data evaluation set from public user->LLM prompt datasets, labeled by a strong
+Bedrock model into the inference-routing taxonomy.
 
 Samples first-turn user messages from WildChat or LMSYS-Chat (real prompts people actually
 sent to chatbots), wraps each in the structured-lite state, labels the four questions with
@@ -166,8 +166,8 @@ def sample_prompts(dataset: str, n: int, seed: int, max_chars: int,
 
 # --------------------------------------------------------------------------- mixed real sources
 # One real source per class, so every workload class has real support (chat logs alone are
-# almost all chat/code). Opus still labels every row — the source only biases the candidate
-# pool toward the intended class; the gold label is what we keep.
+# almost all chat/code). The strong model still labels every row — the source only biases the
+# candidate pool toward the intended class; the gold label is what we keep.
 def _extract_wildchat(row):
     t = _first_user_text(row, "conversation")
     return ({"prompt": t, "attached_tools": [], "declared_max_tokens": 512,
@@ -350,7 +350,7 @@ def write_audit(path, records, primary, n=50):
             prompt = r["state"]["prompt"] if isinstance(r["state"], dict) else str(r["state"])
             w.writerow([q["workload"]["label"], q["tier"]["label"], q["complexity"]["label"],
                         q["long_context"]["label"], prompt[:160], ""])
-    LOG.info("wrote audit sample -> %s (hand-check these to report human-vs-Opus agreement)", path)
+    LOG.info("wrote audit sample -> %s (hand-check these to report human-vs-model agreement)", path)
 
 
 def _finish(out_dir, dev, cal, spec, primary, audit_n, s3_prefix, train=None):
@@ -444,7 +444,7 @@ def main():
     p.add_argument("--mix", action="store_true",
                    help="MIXED real sources, one per class (chat=WildChat, code=CodeAlpaca, "
                         "rag=MS MARCO, summarize=GovReport, agent=xLAM) so every class has "
-                        "real support; Opus labels everything and we bucket by the gold label")
+                        "real support; the strong model labels everything and we bucket by the gold label")
     p.add_argument("--per-class", type=int, default=100, help="--mix: development rows per class")
     p.add_argument("--cal-per-class", type=int, default=50, help="--mix: calibration rows per class")
     p.add_argument("--train-per-class", type=int, default=0,
@@ -460,7 +460,7 @@ def main():
     p.add_argument("--n", type=int, default=300, help="single-source: development rows")
     p.add_argument("--n-cal", type=int, default=150,
                    help="single-source: real calibration rows held out from dev (0 = dev only)")
-    p.add_argument("--model", default=DEFAULT_VERIFY_MODEL, help="Opus labeler (strong model)")
+    p.add_argument("--model", default=DEFAULT_VERIFY_MODEL, help="strong Bedrock model used to label")
     p.add_argument("--region", default=DEFAULT_REGION)
     p.add_argument("--batch", type=int, default=20)
     p.add_argument("--concurrency", type=int, default=6)

@@ -98,11 +98,11 @@ We have no labeled production traffic, so we generated a dataset with Amazon Bed
 standalone tool — fully decoupled from training — and the design choices are what make the result
 trustworthy rather than circular:
 
-- **Claude Sonnet generates** diverse, realistic requests across 15 domains and 7 writing styles
+- **A frontier model generates** diverse, realistic requests across 15 domains and 7 writing styles
   (terse, rambling, frustrated, typo-ridden, non-native), with ~30% deliberately borderline cases.
-- **Claude Opus labels the gold holdout** (the dev and calibration sets) and **verifies the
+- **A stronger model labels the gold holdout** (the dev and calibration sets) and **verifies the
   training labels**: it re-labels every training row, and rows where the two models disagree on
-  the headline `workload` are dropped. Kept rows carry Opus's labels.
+  the headline `workload` are dropped. Kept rows carry the stronger model's labels.
 - **No leakage.** The training pool and the holdout pool are generated separately and
   de-duplicated, so held-out examples are genuinely unseen scenarios — not reworded training rows.
   (An earlier version that decorated the same templates leaked, and every model scored a
@@ -205,7 +205,7 @@ workload class, 500 total, one real source per class — `chat` from
 [CodeAlpaca](https://huggingface.co/datasets/sahil2801/CodeAlpaca-20k), `rag` from
 [MS MARCO](https://huggingface.co/datasets/microsoft/ms_marco), `summarize` from
 [GovReport](https://huggingface.co/datasets/ccdv/govreport-summarization), and `agent` from
-[xLAM](https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k). Claude Opus labels
+[xLAM](https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k). A strong model labels
 every prompt and we bucket by the gold label, so **every class has genuine real support**. Both
 models are recalibrated on a held-out slice of 250 real calibration rows (50 per class), with the
 isotonic layer fit on the same slice.
@@ -344,16 +344,16 @@ full.*
 
 The lesson generalizes past this one class. When a routing class is hard because its signal is
 subtle, a few hundred real labeled examples of that class can be worth far more than more synthetic
-data. The cost here was about a dollar of Opus labeling and one extra fine-tune.
+data. The cost here was about a dollar of labeling and one extra fine-tune.
 
 ## Why a decision model, not just prompt a chat model?
 
-The obvious objection: why not prompt a capable chat model to route? We ran exactly that — Claude
-Sonnet 4.5, prompted to pick the workload for 200 dev requests:
+The obvious objection: why not prompt a capable chat model to route? We ran exactly that — a
+frontier chat model, prompted to pick the workload for 200 dev requests:
 
 | router | accuracy (`workload`) | latency (p50) | per-token cost | calibrated confidence |
 |---|---:|---:|:---:|:---:|
-| Claude Sonnet 4.5 (prompted) | 0.945 | ~1,160 ms | yes (~256 in-tok/request) | no |
+| Frontier chat model (prompted) | 0.945 | ~1,160 ms | yes (~256 in-tok/request) | no |
 | released decider, zero-shot | 0.943 | ~100 ms | none | needs recalibration |
 | **fine-tuned decider (2B)** | **0.999** | **~100 ms** | **none** | **yes** |
 
@@ -390,7 +390,7 @@ than relying on the published figure.*
 This is a worked example on public data, not a deployed system, and a careful reader should hold it
 to that standard:
 
-- **Labels are model-gold, not human.** "Accuracy" means agreement with Claude Opus, not with a
+- **Labels are model-gold, not human.** "Accuracy" means agreement with a strong model, not with a
   human. Auditing ~50–100 dev rows by hand would validate that the gold isn't systematically off.
 - **Synthetic traffic — checked against real.** The headline numbers are on LLM-generated data,
   which is more rule-consistent than real logs. We validated on a balanced 500-prompt real mix (100

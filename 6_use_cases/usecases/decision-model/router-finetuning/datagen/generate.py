@@ -4,9 +4,10 @@ Standalone data generator for the inference-routing decision model.
 
 Fully decoupled from the training project: it only reads the spec and writes JSONL +
 workload.json the training pipeline consumes (via its `prebuilt` data source). It calls
-Amazon Bedrock (Converse API) — Claude Sonnet by default for the bulk train pool, and a
-stronger model (Claude Opus by default) both to label the gold dev/calibration pool and to
-verify the train labels.
+Amazon Bedrock (Converse API) — a frontier generation model for the bulk train pool, and a
+stronger model both to label the gold dev/calibration pool and to verify the train labels.
+Both are configured via environment variables or flags (see bedrock_client.py); no model is
+hard-coded.
 
 Design for credible data:
   * train pool and holdout (dev+calibration) pool are generated SEPARATELY and de-duplicated,

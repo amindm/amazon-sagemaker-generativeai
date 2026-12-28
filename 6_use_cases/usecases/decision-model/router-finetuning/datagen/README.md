@@ -1,7 +1,7 @@
 # datagen — inference-routing dataset generator
 
 A **standalone** tool that generates a labeled dataset for the inference-gateway routing
-decision model, using Amazon Bedrock (Claude). It is fully decoupled from the training
+decision model, using Amazon Bedrock. It is fully decoupled from the training
 project: it only reads a spec and writes JSONL + `workload.json` that the training pipeline
 consumes via its `prebuilt` data source.
 
@@ -44,7 +44,7 @@ Records are the canonical serve format:
 - **Disjoint pools, no leakage.** The train pool and the holdout (dev+calibration) pool are
   generated in separate passes and de-duplicated by state, so held-out rows are genuinely
   unseen scenarios — not reworded train rows.
-- **Gold holdout.** dev/calibration are labeled by the stronger model (Opus by default), so
+- **Gold holdout.** dev/calibration are labeled by the stronger (verification) model, so
   the numbers that decide your result rest on the best labels.
 - **Verified train.** every train row is re-labeled by the stronger model at temperature 0;
   rows where the generator and verifier disagree on the headline `workload` are dropped. The
@@ -61,9 +61,10 @@ Records are the canonical serve format:
   account has and pick active profiles:
   ```bash
   aws bedrock list-inference-profiles --region us-east-1
-  aws bedrock list-foundation-models  --region us-east-1 --by-provider anthropic
+  aws bedrock list-foundation-models  --region us-east-1
   ```
-  Defaults live at the top of `bedrock_client.py` (`DEFAULT_GEN_MODEL`, `DEFAULT_VERIFY_MODEL`)
+  Models come from the environment (`BEDROCK_GEN_MODEL_ID`, `BEDROCK_VERIFY_MODEL_ID`) or the
+  `--gen-model` / `--verify-model` flags; nothing is hard-coded in `bedrock_client.py`
   and are overridable with `--gen-model` / `--verify-model` — change them to whatever is
   active in your account.
 
@@ -84,11 +85,16 @@ python generate.py --mode full --out-dir out/v1 \
   --s3 s3://sagemaker-us-east-1-<acct>/decider/datasets/inference_routing/v1
 ```
 
-Swap the generator model in one place:
+Choose the models via environment variables (any Converse-capable Bedrock model ids your
+account has enabled), or pass them as flags:
 
 ```bash
-python generate.py --mode full --gen-model us.anthropic.claude-sonnet-4-5-20250929-v1:0 \
-                                --verify-model us.anthropic.claude-opus-4-1-20250805-v1:0
+export BEDROCK_GEN_MODEL_ID=<your generation model id>
+export BEDROCK_VERIFY_MODEL_ID=<a stronger model id, used to label/verify>
+python generate.py --mode full
+# or explicitly:
+python generate.py --mode full --gen-model "$BEDROCK_GEN_MODEL_ID" \
+                                --verify-model "$BEDROCK_VERIFY_MODEL_ID"
 ```
 
 Other knobs: `--n-train`, `--n-holdout`, `--temperature` (0.9 for generation), `--batch`
@@ -120,7 +126,7 @@ released-vs-fine-tuned comparison in `results/` is credible.
 
 ## Cost / scale notes
 
-- Records are short JSON; a full run is a few dollars of Sonnet + a bit of Opus.
+- Records are short JSON; a full run is a few dollars of generation + a bit of verification.
 - Start with the pilot. If `report.json` shows headline agreement below ~0.9 or skewed
   balance, tighten `spec_inference_routing.json` (`guidance` / `balance_targets`) and
   regenerate before the full run.

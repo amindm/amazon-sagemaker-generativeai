@@ -2,7 +2,7 @@
 """
 LLM-as-classifier baseline for the headline routing question.
 
-Motivates *why a decision model at all*: it prompts a chat model (Claude on Bedrock) to
+Motivates *why a decision model at all*: it prompts a chat model on Bedrock to
 classify each development request into the `workload` taxonomy, then reports accuracy,
 latency, and token cost — the numbers to contrast with the fine-tuned 2B decider's
 ~100 ms / no-per-token-cost / calibrated-confidence.
@@ -13,7 +13,7 @@ the decision model's advantage is accuracy AT a trustworthy confidence, plus cos
 Usage:
     pip install -r requirements.txt
     # development.jsonl + workload.json from your datagen run (local path or s3://):
-    python llm_baseline.py --data out/v1 --model us.anthropic.claude-sonnet-4-5-20250929-v1:0
+    python llm_baseline.py --data out/v1 --model "$BEDROCK_GEN_MODEL_ID"
     python llm_baseline.py --data s3://<bucket>/decider/datasets/inference_routing/v1 --n 200
 """
 from __future__ import annotations

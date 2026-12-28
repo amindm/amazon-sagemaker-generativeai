@@ -2,30 +2,32 @@
 Minimal Amazon Bedrock chat client via the Converse API (boto3).
 
 Bedrock is NOT OpenAI-compatible, so we call `bedrock-runtime.converse` directly. The
-Converse API is model-agnostic: the same call works for any Claude (or Nova, Llama, …)
-model id, so swapping the generator model is a one-line change (`--gen-model` / the
-DEFAULT_* constants below).
+Converse API is model-agnostic: the same call works for any Converse-capable model id, so
+swapping models is configuration, not code.
 
-Model ids on Bedrock are cross-region inference profiles, e.g.
-`us.anthropic.claude-sonnet-4-5-20250929-v1:0`. Find the ones your account has enabled:
+You choose the models. Bedrock model ids are cross-region inference profiles; list the ones
+your account has enabled and set them via environment variables (or pass the flags):
     aws bedrock list-inference-profiles --region us-east-1
-    aws bedrock list-foundation-models  --region us-east-1 --by-provider anthropic
-and enable model access in the Bedrock console first.
+    aws bedrock list-foundation-models  --region us-east-1
+    export BEDROCK_GEN_MODEL_ID=<your generation model id>
+    export BEDROCK_VERIFY_MODEL_ID=<a stronger model id, used to label/verify>
+Enable model access in the Bedrock console first. Use a capable "generation" model for the
+bulk pool and a stronger "verification" model as the judge.
 """
 from __future__ import annotations
 
 import logging
+import os
 import time
 
 LOG = logging.getLogger("datagen.bedrock")
 
-# Defaults — change here or pass --gen-model / --verify-model. These are cross-region
-# inference profiles; verify against `aws bedrock list-inference-profiles` for your account.
-DEFAULT_REGION = "us-east-1"
-DEFAULT_GEN_MODEL = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
-# Pinned, in-region, ACTIVE Opus (not the legacy 4-1). Swap to us.anthropic.claude-opus-5-5
-# for the most capable judge, or any active profile from `aws bedrock list-inference-profiles`.
-DEFAULT_VERIFY_MODEL = "us.anthropic.claude-opus-4-5-20251101-v1:0"
+# Config comes from the environment (or the --gen-model / --verify-model / --model flags),
+# so no model is hard-coded. These are cross-region inference profiles; verify against
+# `aws bedrock list-inference-profiles` for your account.
+DEFAULT_REGION = os.environ.get("BEDROCK_REGION", "us-east-1")
+DEFAULT_GEN_MODEL = os.environ.get("BEDROCK_GEN_MODEL_ID", "")
+DEFAULT_VERIFY_MODEL = os.environ.get("BEDROCK_VERIFY_MODEL_ID", "")
 
 _THROTTLE_ERRORS = ("ThrottlingException", "TooManyRequestsException",
                     "ServiceUnavailableException", "ModelTimeoutException",
@@ -43,6 +45,11 @@ class BedrockChat:
     def _invoke(self, model_id: str, system: str, user: str,
                 temperature: float, max_tokens: int) -> dict:
         """One Converse call with retry/backoff. Returns the raw response dict."""
+        if not model_id:
+            raise SystemExit(
+                "No Bedrock model id set. Export BEDROCK_GEN_MODEL_ID and "
+                "BEDROCK_VERIFY_MODEL_ID (any Converse-capable models your account has "
+                "enabled), or pass --gen-model / --verify-model / --model explicitly.")
         from botocore.exceptions import ClientError
 
         kwargs = {
