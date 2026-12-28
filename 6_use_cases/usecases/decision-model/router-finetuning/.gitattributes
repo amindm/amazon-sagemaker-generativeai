@@ -1,0 +1,4 @@
+# The blog/ folder is the AWS-blog write-up, not part of the code use case.
+# Exclude it from `git archive` exports (e.g. when copying into the public examples repo).
+blog export-ignore
+blog/** export-ignore
