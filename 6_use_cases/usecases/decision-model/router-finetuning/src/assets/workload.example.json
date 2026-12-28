@@ -1,0 +1,63 @@
+{
+  "domain": "customer support routing",
+  "description": "Route an inbound customer message to a team, flag urgency, and score frustration. This example adds a `financial_advisor` route the released decider has never seen.",
+  "questions": {
+    "department": {
+      "type": "choice",
+      "instructions": "Which team should handle this ticket first?",
+      "criteria": {
+        "billing": "Charges, invoices, refunds, payment failures, disputed transactions",
+        "sales": "Buying, quotes, plan upgrades, new accounts, product availability",
+        "retail": "In-store visits, order status, shipping, returns, exchanges",
+        "financial_advisor": "Investment, retirement, tax, budgeting or wealth-planning guidance"
+      }
+    },
+    "urgent": {
+      "type": "noul",
+      "instructions": "Does this need a human to respond within the hour?"
+    },
+    "frustration": {
+      "type": "score",
+      "instructions": "How frustrated is the writer?",
+      "criteria": ["Calm or neutral", "Annoyed", "Angry or threatening to leave"]
+    }
+  },
+  "guidance": "Money mentioned as a CHARGE, refund, invoice or failed payment is billing, NOT financial_advisor. financial_advisor is only for forward-looking money decisions (investing, retirement, tax strategy, budgeting). Upgrades/quotes are sales. Order status/returns are retail. Mark urgent=true only for time-critical problems (service down, money missing today, deadline). Frustration: 0 calm, 1 annoyed, 2 angry or threatening to churn.",
+  "variety": ["short", "long", "polite", "angry", "ambiguous", "hard_negative"],
+  "templates": [
+    {"kind": "positive", "state": "I was charged twice for my subscription this month and need one of the charges refunded.", "labels": {"department": "billing", "urgent": true, "frustration": 1}},
+    {"kind": "positive", "state": "My invoice shows a late fee but I paid on time, can you fix it?", "labels": {"department": "billing", "urgent": false, "frustration": 1}},
+    {"kind": "positive", "state": "My card payment keeps failing at checkout and my account is now suspended.", "labels": {"department": "billing", "urgent": true, "frustration": 2}},
+    {"kind": "positive", "state": "Can you send me a copy of last month's receipt for my records?", "labels": {"department": "billing", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "There is a transaction on my statement I do not recognize and want it reversed.", "labels": {"department": "billing", "urgent": true, "frustration": 2}},
+    {"kind": "positive", "state": "Why was I billed the annual rate when I selected monthly?", "labels": {"department": "billing", "urgent": false, "frustration": 1}},
+
+    {"kind": "positive", "state": "I'd like a quote for the enterprise plan for a team of fifty.", "labels": {"department": "sales", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "Do you offer a discount if I upgrade from the starter tier to pro today?", "labels": {"department": "sales", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "I want to open three new accounts for my company, who can help?", "labels": {"department": "sales", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "Is the premium bundle available in Canada and what does it cost?", "labels": {"department": "sales", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "I'm comparing your product to a competitor before buying, can someone walk me through pricing?", "labels": {"department": "sales", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "Please upgrade my plan to the yearly professional subscription.", "labels": {"department": "sales", "urgent": false, "frustration": 0}},
+
+    {"kind": "positive", "state": "Where is my order? It was supposed to arrive three days ago.", "labels": {"department": "retail", "urgent": false, "frustration": 1}},
+    {"kind": "positive", "state": "I received the wrong item and need to exchange it for the right size.", "labels": {"department": "retail", "urgent": false, "frustration": 1}},
+    {"kind": "positive", "state": "Can I return this product in store or does it have to be mailed back?", "labels": {"department": "retail", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "The package arrived damaged and I want a replacement shipped.", "labels": {"department": "retail", "urgent": false, "frustration": 1}},
+    {"kind": "positive", "state": "What are the holiday hours for your downtown store?", "labels": {"department": "retail", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "My tracking number hasn't updated in a week, is my shipment lost?", "labels": {"department": "retail", "urgent": false, "frustration": 1}},
+
+    {"kind": "positive", "state": "I just received a $40k bonus and can't decide whether to pay down my mortgage or invest it.", "labels": {"department": "financial_advisor", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "How should I allocate my retirement contributions between stocks and bonds at my age?", "labels": {"department": "financial_advisor", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "I want advice on setting up a college savings plan for my two kids.", "labels": {"department": "financial_advisor", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "Can someone help me build a budget so I can save for a house down payment?", "labels": {"department": "financial_advisor", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "What's the tax-efficient way to withdraw from my accounts in retirement?", "labels": {"department": "financial_advisor", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "I'd like guidance on rebalancing my portfolio after the market drop.", "labels": {"department": "financial_advisor", "urgent": false, "frustration": 0}},
+    {"kind": "positive", "state": "Should I roll my old 401k into an IRA, and what are the trade-offs?", "labels": {"department": "financial_advisor", "urgent": false, "frustration": 0}},
+
+    {"kind": "hard_negative", "state": "I see two charges on my card totaling $300 and need the duplicate investment-plan fee refunded.", "labels": {"department": "billing", "urgent": true, "frustration": 2}},
+    {"kind": "hard_negative", "state": "My retirement account was debited a maintenance fee I never agreed to, please refund it.", "labels": {"department": "billing", "urgent": false, "frustration": 1}},
+    {"kind": "hard_negative", "state": "I want to upgrade to the premium wealth-tracking plan, what does it cost?", "labels": {"department": "sales", "urgent": false, "frustration": 0}},
+    {"kind": "hard_negative", "state": "The tax documents I ordered as a physical copy never shipped, where are they?", "labels": {"department": "retail", "urgent": false, "frustration": 1}},
+    {"kind": "hard_negative", "state": "My advisor appointment invoice looks wrong, I was double charged for the session.", "labels": {"department": "billing", "urgent": false, "frustration": 1}}
+  ]
+}

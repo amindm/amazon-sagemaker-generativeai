@@ -1,0 +1,314 @@
+{
+  "released (recalibrated)": {
+    "labels": [
+      "chat",
+      "rag",
+      "summarize",
+      "agent",
+      "code"
+    ],
+    "matrix": [
+      [
+        88,
+        1,
+        1,
+        7,
+        3
+      ],
+      [
+        97,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        99,
+        0
+      ],
+      [
+        9,
+        0,
+        0,
+        7,
+        84
+      ]
+    ],
+    "per_class": {
+      "chat": {
+        "precision": 0.4513,
+        "recall": 0.88,
+        "f1": 0.5966,
+        "support": 100
+      },
+      "rag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 100
+      },
+      "summarize": {
+        "precision": 0.9901,
+        "recall": 1.0,
+        "f1": 0.995,
+        "support": 100
+      },
+      "agent": {
+        "precision": 0.8534,
+        "recall": 0.99,
+        "f1": 0.9167,
+        "support": 100
+      },
+      "code": {
+        "precision": 0.9655,
+        "recall": 0.84,
+        "f1": 0.8984,
+        "support": 100
+      }
+    }
+  },
+  "released (recalibrated) + isotonic": {
+    "labels": [
+      "chat",
+      "rag",
+      "summarize",
+      "agent",
+      "code"
+    ],
+    "matrix": [
+      [
+        88,
+        1,
+        1,
+        7,
+        3
+      ],
+      [
+        97,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        99,
+        0
+      ],
+      [
+        9,
+        0,
+        0,
+        7,
+        84
+      ]
+    ],
+    "per_class": {
+      "chat": {
+        "precision": 0.4513,
+        "recall": 0.88,
+        "f1": 0.5966,
+        "support": 100
+      },
+      "rag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 100
+      },
+      "summarize": {
+        "precision": 0.9901,
+        "recall": 1.0,
+        "f1": 0.995,
+        "support": 100
+      },
+      "agent": {
+        "precision": 0.8534,
+        "recall": 0.99,
+        "f1": 0.9167,
+        "support": 100
+      },
+      "code": {
+        "precision": 0.9655,
+        "recall": 0.84,
+        "f1": 0.8984,
+        "support": 100
+      }
+    }
+  },
+  "fine-tuned": {
+    "labels": [
+      "chat",
+      "rag",
+      "summarize",
+      "agent",
+      "code"
+    ],
+    "matrix": [
+      [
+        95,
+        0,
+        0,
+        2,
+        3
+      ],
+      [
+        67,
+        33,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        99,
+        0
+      ],
+      [
+        10,
+        0,
+        0,
+        2,
+        88
+      ]
+    ],
+    "per_class": {
+      "chat": {
+        "precision": 0.5491,
+        "recall": 0.95,
+        "f1": 0.696,
+        "support": 100
+      },
+      "rag": {
+        "precision": 1.0,
+        "recall": 0.33,
+        "f1": 0.4962,
+        "support": 100
+      },
+      "summarize": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 100
+      },
+      "agent": {
+        "precision": 0.9612,
+        "recall": 0.99,
+        "f1": 0.9754,
+        "support": 100
+      },
+      "code": {
+        "precision": 0.967,
+        "recall": 0.88,
+        "f1": 0.9215,
+        "support": 100
+      }
+    }
+  },
+  "fine-tuned + isotonic": {
+    "labels": [
+      "chat",
+      "rag",
+      "summarize",
+      "agent",
+      "code"
+    ],
+    "matrix": [
+      [
+        95,
+        0,
+        0,
+        2,
+        3
+      ],
+      [
+        67,
+        33,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        100,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        99,
+        0
+      ],
+      [
+        10,
+        0,
+        0,
+        2,
+        88
+      ]
+    ],
+    "per_class": {
+      "chat": {
+        "precision": 0.5491,
+        "recall": 0.95,
+        "f1": 0.696,
+        "support": 100
+      },
+      "rag": {
+        "precision": 1.0,
+        "recall": 0.33,
+        "f1": 0.4962,
+        "support": 100
+      },
+      "summarize": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 100
+      },
+      "agent": {
+        "precision": 0.9612,
+        "recall": 0.99,
+        "f1": 0.9754,
+        "support": 100
+      },
+      "code": {
+        "precision": 0.967,
+        "recall": 0.88,
+        "f1": 0.9215,
+        "support": 100
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "released (recalibrated)": {
+    "workload": {
+      "model": "released (recalibrated):workload",
+      "n": 500,
+      "accuracy": 0.742,
+      "brier": 0.3525,
+      "ece": 0.1129,
+      "confident_errors": 0,
+      "coverage_at_error": 0.54,
+      "coverage_threshold": 0.7817,
+      "coverage_error_budget": 0.05
+    },
+    "tier": {
+      "model": "released (recalibrated):tier",
+      "n": 500,
+      "accuracy": 0.414,
+      "brier": 0.749,
+      "ece": 0.1025,
+      "confident_errors": 0,
+      "coverage_at_error": 0.002,
+      "coverage_threshold": 0.6863,
+      "coverage_error_budget": 0.05
+    },
+    "complexity": {
+      "model": "released (recalibrated):complexity",
+      "n": 500,
+      "accuracy": 0.374,
+      "brier": 0.6648,
+      "ece": 0.1582,
+      "confident_errors": 0,
+      "coverage_at_error": 0.006,
+      "coverage_threshold": 0.7679,
+      "coverage_error_budget": 0.05
+    },
+    "long_context": {
+      "model": "released (recalibrated):long_context",
+      "n": 500,
+      "accuracy": 0.932,
+      "brier": 0.1562,
+      "ece": 0.2266,
+      "confident_errors": 0,
+      "coverage_at_error": 0.41,
+      "coverage_threshold": 0.7994,
+      "coverage_error_budget": 0.05
+    }
+  },
+  "fine-tuned": {
+    "workload": {
+      "model": "fine-tuned:workload",
+      "n": 500,
+      "accuracy": 0.83,
+      "brier": 0.2323,
+      "ece": 0.0763,
+      "confident_errors": 3,
+      "coverage_at_error": 0.724,
+      "coverage_threshold": 0.8188,
+      "coverage_error_budget": 0.05
+    },
+    "tier": {
+      "model": "fine-tuned:tier",
+      "n": 500,
+      "accuracy": 0.79,
+      "brier": 0.3564,
+      "ece": 0.1292,
+      "confident_errors": 45,
+      "coverage_at_error": 0.028,
+      "coverage_threshold": 0.9348,
+      "coverage_error_budget": 0.05
+    },
+    "complexity": {
+      "model": "fine-tuned:complexity",
+      "n": 500,
+      "accuracy": 0.774,
+      "brier": 0.3284,
+      "ece": 0.0294,
+      "confident_errors": 6,
+      "coverage_at_error": 0.052,
+      "coverage_threshold": 0.9049,
+      "coverage_error_budget": 0.05
+    },
+    "long_context": {
+      "model": "fine-tuned:long_context",
+      "n": 500,
+      "accuracy": 1.0,
+      "brier": 0.0018,
+      "ece": 0.053,
+      "confident_errors": 0,
+      "coverage_at_error": 1.0,
+      "coverage_threshold": 0.8096,
+      "coverage_error_budget": 0.05
+    }
+  }
+}

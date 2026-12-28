@@ -1,0 +1,15 @@
+# Installed into the training container at job start (when no --image-uri is given).
+#
+# NOTE: the Strands Decider *training* code (training/, configs/, data/, evaluation/)
+# lives at the REPO ROOT and is NOT part of the pip package — `python -m training.train`
+# only resolves from a clone. common.ensure_strands_repo() clones strands-labs/strands-
+# decider and runs `pip install -e ".[train,dev]"` at job start, which installs the
+# package (incl. the `strands-decider` serve/ask CLIs) plus its pinned transformers / peft
+# / torso deps. So we do NOT list strands-decider here — only the generic helpers the job
+# code itself imports before/around that editable install.
+datasets>=2.19.0
+numpy>=1.24.0
+matplotlib>=3.7.0
+boto3>=1.34.0
+huggingface_hub>=0.24.0
+hf_transfer>=0.1.6

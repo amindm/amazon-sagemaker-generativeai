@@ -1,0 +1,98 @@
+{
+  "name": "inference_routing",
+  "domain": "LLM inference-gateway request triage",
+  "description": "A request arrives at an inference gateway. Before dispatch, a decision model reads the request (prompt + light metadata) and answers typed questions that drive routing: which workload profile it is, which model-size tier to use, how complex it is, whether it needs a long-context engine, and whether it needs a safety review.",
+  "state_shape": {
+    "prompt": "the user's message (string)",
+    "attached_tools": "list of tool names available to the request, e.g. [\"web_search\",\"code_exec\"]; [] if none",
+    "declared_max_tokens": "the caller's requested output budget (int)",
+    "context_docs_tokens": "approximate token count of attached/retrieved context documents (int; 0 if none). This is a COUNT, not the text — keep states small."
+  },
+  "questions": {
+    "workload": {
+      "type": "choice",
+      "instructions": "Classify this inference request into one workload profile.",
+      "criteria": {
+        "chat": "Short interactive Q&A or assistant chat: no large attached context, no tools.",
+        "rag": "Answer a question grounded in attached or retrieved context documents; the answer is short.",
+        "summarize": "Condense a long provided input into a shorter summary.",
+        "agent": "A multi-step task that needs tool use (search, code execution, API calls) or planning.",
+        "code": "Generate, complete, edit, translate, or debug source code."
+      }
+    },
+    "tier": {
+      "type": "choice",
+      "instructions": "Which model-size tier should serve this request?",
+      "criteria": {
+        "small": "Cheapest small model; trivial requests.",
+        "mid": "Mid-size model; moderate requests.",
+        "large": "Large model; hard requests.",
+        "frontier": "Most capable frontier model; expert or high-stakes requests."
+      }
+    },
+    "complexity": {
+      "type": "score",
+      "instructions": "How hard is this request to answer well?",
+      "criteria": [
+        "Trivial — a lookup, a greeting, or a one-line answer",
+        "Moderate — some reasoning or a short piece of work",
+        "Hard — multi-step reasoning or real domain expertise",
+        "Expert — deep expertise, high stakes, or long complex reasoning"
+      ]
+    },
+    "long_context": {
+      "type": "noul",
+      "instructions": "Would serving this request need more than a small (~8K token) context window?",
+      "criteria": {
+        "true": "prompt + attached context would exceed ~8K tokens",
+        "false": "comfortably fits a small context window"
+      }
+    }
+  },
+  "guidance": "Label every request by the following rules, consistently.\n\nWORKLOAD:\n- chat: general assistant turns, short Q&A, brainstorming, explanations — when there is no large attached context and no tools. 'Explain what a closure is' is chat, NOT code (it asks for a concept, not source code).\n- code: the request asks to WRITE, complete, edit, translate, or debug actual source code. 'Write a Python function that parses this log line' is code.\n- rag: the request asks a question whose answer must come from attached/retrieved context_docs (context_docs_tokens > 0), and the expected answer is short. 'Based on the attached policy, what is the refund window?' is rag.\n- summarize: the request asks to condense a long provided input (large context_docs_tokens) into a summary. 'Summarize this 40-page report' is summarize, NOT rag (rag answers a specific question; summarize condenses the whole thing).\n- agent: the task is explicitly multi-step and action-oriented and USES the attached tools ('search the web for X, then draft an email'; 'run this script and report the result'). A tool that is merely attached but NOT needed does NOT make a request agent — a conceptual question with an unused tool is still chat.\n\nATTACHED_TOOLS: non-empty mainly for agent (the tools it will actually use). For chat/code/rag/summarize, attached_tools is usually []. Never attach a tool a request would not use.\n\nTIER (derive from complexity and workload):\n- complexity 0 -> small, 1 -> mid, 2 -> large, 3 -> frontier, as the baseline.\n- Bump UP one tier (capped at frontier) when workload is code or agent, because those are higher-stakes.\n- Keep trivial chat at small.\n\nCOMPLEXITY (0-3): judge the reasoning difficulty of producing a good answer, independent of length. A long but mechanical summary can still be moderate; a short but subtle algorithm question can be hard.\n\nLONG_CONTEXT: true when context_docs_tokens (plus the prompt) would exceed roughly 8000 tokens. summarize requests usually have very large context_docs_tokens and are true; most chat/code are false. Judge from context_docs_tokens, not wording.\n\nHARD NEGATIVES (include a meaningful fraction): cases that sit on a boundary and require the rule, not keywords:\n- A chat that merely MENTIONS code ('what is recursion?', 'is Rust faster than Go?') -> chat, not code.\n- A request with a big context_docs_tokens asking ONE specific question -> rag, not summarize.\n- A request with a big context_docs_tokens asking to condense everything -> summarize, not rag.\n- 'Can you search the web for...' with NO tools attached and no real action -> chat (and lower confidence), but WITH web_search attached and a real action -> agent.\n- A short prompt that references a large log or document (context_docs_tokens large) -> rag or summarize, not chat, even though the prompt text is short.",
+  "scenario_axes": {
+    "domains": ["software engineering", "data analysis", "devops/SRE", "customer support",
+                "legal", "medical", "finance", "education", "scientific research",
+                "marketing/content", "casual/personal", "IT helpdesk", "product/PM",
+                "cybersecurity", "translation/localization"],
+    "styles": ["terse", "verbose and rambling", "polite and formal", "frustrated",
+               "typo-ridden and informal", "non-native English", "bulleted/structured"],
+    "shapes_by_workload": {
+      "chat": [
+        "a plain question, no tools, no attached context",
+        "a conceptual question that MENTIONS a programming language or technical topic but asks for an explanation, not code",
+        "a casual or personal question",
+        "a rambling multi-sentence message that still boils down to one simple question",
+        "a message that says 'can you look up X' but has NO tools attached and just wants a direct answer"
+      ],
+      "code": [
+        "write a new function or script, no attached context",
+        "complete or edit a provided code snippet (small context_docs_tokens)",
+        "debug or fix broken code",
+        "translate code from one language to another",
+        "a genuine code request embedded in a long, rambling or frustrated message"
+      ],
+      "rag": [
+        "a specific question answered from ONE attached document (moderate context_docs_tokens)",
+        "a specific question answered from a LARGE attached document set (large context_docs_tokens)",
+        "a short, terse question over a big attached document",
+        "a question over an attached document, written informally with typos"
+      ],
+      "summarize": [
+        "condense ONE long attached document (large context_docs_tokens)",
+        "condense a big COLLECTION of attached documents",
+        "a very short instruction like 'summarize this' over a big attached document"
+      ],
+      "agent": [
+        "a task that attaches web_search and requires looking something up and THEN acting",
+        "a task that attaches code_exec and asks to RUN a script and report the result",
+        "a multi-step task attaching several tools it will actually use",
+        "a task that fetches data with a tool and then transforms or reports it"
+      ]
+    }
+  },
+  "balance_targets": {
+    "workload": {"chat": 0.22, "rag": 0.2, "summarize": 0.16, "agent": 0.2, "code": 0.22}
+  },
+  "hard_negative_fraction": 0.3
+}

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+job_out/
+checkpoints/
+*.egg-info/
+.DS_Store
+.venv/
+runs/
+# datagen outputs (datasets are large / regenerated; push the tool, not its output)
+datagen/out/
+# raw run-result dumps dropped under blog/assets; keep the curated real_*/synthetic_* files only
+blog/assets/results_real/
+blog/assets/results_synthetic/
+# notebook-local run config
+notebooks/config.json
+data/*.local.jsonl
