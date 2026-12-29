@@ -1,0 +1,18 @@
+# Pinned deps for the on-policy KD training container. torch is provided by the DLC
+# (pytorch-training 2.8.0). We pin the HF stack + peft to match; accelerate is required
+# at runtime by device_map="auto" (the co-resident teacher) in train.py.
+transformers==4.57.6
+peft==0.17.1   # >=0.17 for LoraConfig.target_parameters (GPT-OSS fused experts)
+accelerate==1.14.0
+# Required because train.py sets HF_HUB_ENABLE_HF_TRANSFER=1; the flag errors at download
+# time if this package is not installed in the container.
+hf_transfer==0.1.8
+# Qwen3 weights ship as .safetensors; transformers usually pulls this transitively, but list
+# it explicitly for a reproducible container. Left unpinned to resolve against transformers.
+safetensors
+# MLflow tracking of the training loss curve, so the on-policy arm lands curves in the same
+# MLflow app SeqKD / logit-KD use. sagemaker-mlflow is the auth plugin for a SageMaker MLflow
+# app ARN. No-op if --mlflow-arn is empty. These are the mlflow-app-capable versions proven
+# working in the stage-2 / notebook env (0.1.0 could not resolve mlflow-app URLs -> silent 404).
+mlflow==3.15.1
+sagemaker-mlflow==0.5.0

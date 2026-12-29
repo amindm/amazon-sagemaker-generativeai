@@ -1,0 +1,23 @@
+# Pinned deps for the logit-KD training container. torch is provided by the DLC
+# (pytorch-training 2.8.0). We pin the HF stack + peft to match; accelerate is
+# required at runtime by device_map="auto" in train.py / precompute.
+transformers==4.57.6
+peft==0.17.1   # >=0.17 for LoraConfig.target_parameters (GPT-OSS fused experts)
+accelerate==1.14.0
+# Required because train.py / precompute set HF_HUB_ENABLE_HF_TRANSFER=1; the flag
+# errors at download time if this package is not installed in the container.
+hf_transfer==0.1.8
+# Qwen3 weights ship as .safetensors; transformers usually pulls this transitively,
+# but list it explicitly for a reproducible container. Left unpinned to resolve
+# against the installed transformers.
+safetensors
+# MLflow tracking of the training loss curve (loss/kd/ce/lr per step), so the custom logit-KD
+# path lands curves in the same MLflow app SeqKD's managed trainer uses. sagemaker-mlflow is the
+# auth plugin that lets mlflow talk to a SageMaker MLflow app ARN. No-op if --mlflow-arn is empty.
+# MLFLOW_ARN is an `mlflow-app/...` (SageMaker Unified Studio) resource, NOT a classic
+# `mlflow-tracking-server`. sagemaker-mlflow 0.1.0 predates mlflow-app support, so the plugin
+# could not resolve the app ARN inside the training job and every run silently degraded to
+# "no tracking" (404 "Tracking server could not be found"). Pin the mlflow-app-capable versions
+# proven working in the stage-2/notebook env (sagemaker-mlflow 0.5.0 handles mlflow-app URLs).
+mlflow==3.15.1
+sagemaker-mlflow==0.5.0

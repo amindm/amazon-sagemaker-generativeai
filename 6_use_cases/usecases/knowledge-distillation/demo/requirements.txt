@@ -1,0 +1,8 @@
+# Knowledge-Distillation demo dependencies.
+# Floors reflect versions verified working in the SageMaker base environment; the demo
+# only uses stable, long-standing APIs of each, so newer patch/minor releases are fine.
+streamlit>=1.39
+boto3>=1.35
+sagemaker>=3.0
+transformers>=4.45
+pandas>=2.2
