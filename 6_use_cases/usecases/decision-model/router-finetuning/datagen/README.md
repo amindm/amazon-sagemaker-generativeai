@@ -132,10 +132,17 @@ released-vs-fine-tuned comparison in `results/` is credible.
   regenerate before the full run.
 - Bedrock throttling is handled with exponential backoff; raise account quotas for big runs.
 
-## Experiment: real-data augmentation for the `rag`/`chat` boundary
+## Recommended workflow: real-data augmentation for the `rag`/`chat` boundary
 
-On the real 5-class eval, `rag` is the hard class: the fine-tuned model routes most MS MARCO
-queries to `chat` (33% rag recall). The diagnosis is distributional — a real retrieval query
+**This is the default, recommended path** — not an optional add-on. A fine-tune on synthetic data
+alone can score well on a synthetic dev set yet fail to beat the recalibrated base on real traffic
+(it overfits the synthetic distribution, and `rag` is the class that suffers). Adding a few hundred
+real examples of the hard class to training is what makes the fine-tune generalize. Use
+`--rag-source hotpotqa` (the default — it samples reliably; `ms_marco` has been flaky and can
+starve the class), and always confirm the per-class counts before training or evaluating.
+
+On a balanced real eval, `rag` is the hard class: a synthetic-only fine-tune routes most retrieval
+queries to `chat`. The diagnosis is distributional — a real retrieval query
 ("what is the currency for croatia") reads exactly like chat, and the only distinguishing signal
 is `context_docs_tokens` sitting in a ~500–1500 band, which the synthetic-only model weights
 weakly. The fix is to put real examples of that exact shape into training.

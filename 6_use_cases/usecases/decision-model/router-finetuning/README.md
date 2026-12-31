@@ -224,7 +224,7 @@ confidence is fit on real data, not carried over from synthetic.
 
 Chat logs (WildChat/LMSYS) are almost all `chat`/`code`, so a single-source real eval has no
 `rag`/`summarize`/`agent` examples. **`--mix`** fixes that: it pulls each class from a source that
-actually contains it (chat=WildChat, code=CodeAlpaca, rag=MS MARCO, summarize=GovReport,
+actually contains it (chat=WildChat, code=CodeAlpaca, rag=HotpotQA, summarize=GovReport,
 agent=xLAM), labels everything with the strong model, and buckets by the gold label — so every class has real
 support in the confusion matrix.
 

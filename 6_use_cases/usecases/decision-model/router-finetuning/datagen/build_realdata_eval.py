@@ -194,9 +194,8 @@ def _extract_msmarco(row):
 
 
 def _extract_hotpotqa(row):
-    # HotpotQA: a question grounded in multi-paragraph Wikipedia context -> rag.
-    # Used as an OUT-OF-DISTRIBUTION rag source (training rag = MS MARCO), to check the
-    # fine-tune learned the chat-vs-rag boundary rather than memorizing MS MARCO phrasing.
+    # HotpotQA: a question grounded in multi-paragraph Wikipedia context -> rag. This is the
+    # default rag source (reliable on the HF datasets-server, rich context).
     q = (row.get("question") or "").strip()
     ctx = row.get("context") or {}
     text = ""
@@ -242,16 +241,17 @@ def _extract_xlam(row):
 MIX_SOURCES = {
     "chat":      ("allenai/WildChat-1M", None, _extract_wildchat),
     "code":      ("sahil2801/CodeAlpaca-20k", None, _extract_codealpaca),
-    "rag":       ("microsoft/ms_marco", "v2.1", _extract_msmarco),
+    "rag":       ("hotpotqa/hotpot_qa", "distractor", _extract_hotpotqa),
     "summarize": ("ccdv/govreport-summarization", None, _extract_summary_doc),
     "agent":     ("Salesforce/xlam-function-calling-60k", None, _extract_xlam),
 }
 
-# Selectable rag sources. Default msmarco; use hotpotqa for an out-of-distribution rag eval
-# (train rag = MS MARCO) to confirm the fine-tune generalizes the chat-vs-rag boundary.
+# Selectable rag sources. Default is hotpotqa — it samples reliably from the HF datasets-server
+# and carries rich multi-paragraph context; ms_marco is kept as an alternative but has been flaky
+# (intermittently returns very few rows, which starves the rag class).
 RAG_SOURCES = {
-    "msmarco":  ("microsoft/ms_marco", "v2.1", _extract_msmarco),
     "hotpotqa": ("hotpotqa/hotpot_qa", "distractor", _extract_hotpotqa),
+    "msmarco":  ("microsoft/ms_marco", "v2.1", _extract_msmarco),
 }
 
 
@@ -443,7 +443,7 @@ def main():
                    help="single-source mode (chat/code only); use --mix for all classes")
     p.add_argument("--mix", action="store_true",
                    help="MIXED real sources, one per class (chat=WildChat, code=CodeAlpaca, "
-                        "rag=MS MARCO, summarize=GovReport, agent=xLAM) so every class has "
+                        "rag=HotpotQA, summarize=GovReport, agent=xLAM) so every class has "
                         "real support; the strong model labels everything and we bucket by the gold label")
     p.add_argument("--per-class", type=int, default=100, help="--mix: development rows per class")
     p.add_argument("--cal-per-class", type=int, default=50, help="--mix: calibration rows per class")
@@ -451,10 +451,10 @@ def main():
                    help="--mix: real TRAINING rows per class, carved disjoint from dev+cal "
                         "(0 = eval-only, the default). Use to build real training data to mix "
                         "with synthetic, e.g. 200.")
-    p.add_argument("--rag-source", choices=list(RAG_SOURCES), default="msmarco",
-                   help="--mix: which dataset supplies the rag class. Use hotpotqa for an "
-                        "out-of-distribution rag eval when the model was trained on msmarco rag.")
-    p.add_argument("--source-budget", type=int, default=240,
+    p.add_argument("--rag-source", choices=list(RAG_SOURCES), default="hotpotqa",
+                   help="--mix: which dataset supplies the rag class (default hotpotqa, which "
+                        "samples reliably). Use msmarco only if you specifically want it.")
+    p.add_argument("--source-budget", type=int, default=600,
                    help="--mix: per-source seconds before giving up (raise when the HF "
                         "datasets-server is flaky, e.g. 600)")
     p.add_argument("--n", type=int, default=300, help="single-source: development rows")
@@ -477,9 +477,8 @@ def main():
     spec = R.load_spec(args.spec)
     primary = R.primary_question(spec)
 
-    if args.rag_source != "msmarco":
-        MIX_SOURCES["rag"] = RAG_SOURCES[args.rag_source]
-        LOG.info("mix: rag source -> %s (out-of-distribution rag eval)", MIX_SOURCES["rag"][0])
+    MIX_SOURCES["rag"] = RAG_SOURCES[args.rag_source]
+    LOG.info("mix: rag source -> %s", MIX_SOURCES["rag"][0])
 
     def to_state(text):
         return {"prompt": text, "attached_tools": [],
