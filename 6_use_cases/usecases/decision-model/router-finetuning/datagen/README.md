@@ -97,6 +97,16 @@ python generate.py --mode full --gen-model "$BEDROCK_GEN_MODEL_ID" \
                                 --verify-model "$BEDROCK_VERIFY_MODEL_ID"
 ```
 
+**Choosing the verifier/labeler (it decides gold quality).** The labeler must *follow the rubric*,
+not just read the prompt text — the hardest case is a short, chat-like question that is actually
+`rag` because it carries attached context (`context_docs_tokens > 0`). Not every strong model gets
+this right: in a quick bake-off on these boundary cases, some capable models labeled such queries
+`chat`, while **`qwen.qwen3-next-80b-a3b` (Apache-2.0) applied the rule correctly**. Pick a labeler
+that is (a) a different family from the generator, (b) license-clean for your use, and (c) verified
+on your own boundary cases — don't assume "bigger benchmark score" means "better labeler." The
+labeling prompt (`build_verify_prompt`) now spells out the metadata rules explicitly, which makes
+most models comply, but still confirm with a small hand-check of `audit.csv`.
+
 Other knobs: `--n-train`, `--n-holdout`, `--temperature` (0.9 for generation), `--batch`
 (records per call), `--concurrency` (parallel Bedrock calls — the main speed lever; raise it
 if your account quota allows), `--max-rounds` (top-up rounds to hit class balance),

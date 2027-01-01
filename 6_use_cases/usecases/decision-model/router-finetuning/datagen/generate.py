@@ -120,6 +120,17 @@ def build_verify_prompt(spec: dict, states: list) -> str:
     numbered = "\n".join(f'{i}: {json.dumps(s, ensure_ascii=False)}' for i, s in enumerate(states))
     return (
         f"RUBRIC (follow exactly):\n{spec['guidance']}\n\n"
+        "KEY RULES — decide the workload from the METADATA fields, not only from how the prompt "
+        "text reads:\n"
+        "- `context_docs_tokens` > 0 and the request asks a question answered from that "
+        "attached/retrieved context -> `rag`, NOT `chat`, even when the question is short and "
+        "reads like a casual chat message (e.g. 'what is the currency of croatia' WITH "
+        "context_docs_tokens=800 is `rag`).\n"
+        "- `context_docs_tokens` == 0 and a short interactive question -> `chat`.\n"
+        "- very large `context_docs_tokens` with an instruction to condense the whole input -> "
+        "`summarize` (not `rag`).\n"
+        "- writing, completing, editing, translating, or debugging actual source code -> `code`.\n"
+        "- a multi-step task that USES the attached tools -> `agent`.\n\n"
         f"QUESTIONS:\n{_question_brief(spec)}\n\n"
         f"Label each of the following {len(states)} requests. For each, output one JSON line:\n"
         f'{{"i": <index>, "labels": {_labels_skeleton(spec)}}}\n\n'
